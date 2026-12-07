@@ -14,9 +14,10 @@ namespace DotnetAPI.Data
         {
             if (!optionsBuilder.IsConfigured)
             {
-                optionsBuilder
-                    .UseSqlServer(_config.GetConnectionString("DefaultConnection"),
-                        optionsBuilder => optionsBuilder.EnableRetryOnFailure());
+                optionsBuilder.UseSqlServer(
+                    _config.GetConnectionString("DefaultConnection"),
+                    optionsBuilder => optionsBuilder.EnableRetryOnFailure()
+                );
             }
         }
 
@@ -24,15 +25,11 @@ namespace DotnetAPI.Data
         {
             modelBuilder.HasDefaultSchema("TutorialAppSchema");
 
-            modelBuilder.Entity<User>()
-                .ToTable("Users", "TutorialAppSchema")
-                .HasKey(u => u.UserId);
+            modelBuilder.Entity<User>().ToTable("Users", "TutorialAppSchema").HasKey(u => u.UserId);
 
-            modelBuilder.Entity<UserSalary>()
-                .HasKey(u => u.UserId);
+            modelBuilder.Entity<UserSalary>().HasKey(u => u.UserId);
 
-            modelBuilder.Entity<UserJobInfo>()
-                .HasKey(u => u.UserId);
+            modelBuilder.Entity<UserJobInfo>().HasKey(u => u.UserId);
         }
     }
 }

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using DotnetAPI.Data;
@@ -5,6 +6,7 @@ using DotnetAPI.Dtos;
 using Microsoft.AspNetCore.Cryptography.KeyDerivation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using Microsoft.IdentityModel.Tokens;
 
 namespace DotnetAPI.Controllers
 {
@@ -18,8 +20,10 @@ namespace DotnetAPI.Controllers
         {
             if (userForRegistration.Password == userForRegistration.PasswordConfirm)
             {
-                string sqlCheckUserExists = "SELECT * FROM TutorialAppSchema.Auth WHERE Email = '" +
-                    userForRegistration.Email + "'";
+                string sqlCheckUserExists =
+                    "SELECT * FROM TutorialAppSchema.Auth WHERE Email = '"
+                    + userForRegistration.Email
+                    + "'";
 
                 IEnumerable<string> existingUsers = _dapper.LoadData<string>(sqlCheckUserExists);
 
@@ -32,25 +36,36 @@ namespace DotnetAPI.Controllers
                         rng.GetNonZeroBytes(passwordSalt);
                     }
 
-                    byte[] passwordHash = GetPasswordHash(userForRegistration.Password, passwordSalt);
+                    byte[] passwordHash = GetPasswordHash(
+                        userForRegistration.Password,
+                        passwordSalt
+                    );
 
-                    string sqlAddAuth = @"
+                    string sqlAddAuth =
+                        @"
                         INSERT INTO TutorialAppSchema.Auth (
                             [Email],
                             [PasswordHash],
                             [PasswordSalt]
-                        ) VALUES ('" + userForRegistration.Email +
-                        "', @PasswordHash, @PasswordSalt)";
+                        ) VALUES ('"
+                        + userForRegistration.Email
+                        + "', @PasswordHash, @PasswordSalt)";
 
                     List<SqlParameter> sqlParameters = [];
 
-                    SqlParameter passwordSaltParameter = new("@PasswordSalt", System.Data.SqlDbType.VarBinary)
+                    SqlParameter passwordSaltParameter = new(
+                        "@PasswordSalt",
+                        System.Data.SqlDbType.VarBinary
+                    )
                     {
-                        Value = passwordSalt
+                        Value = passwordSalt,
                     };
-                    SqlParameter passwordHashParameter = new("@PasswordHash", System.Data.SqlDbType.VarBinary)
+                    SqlParameter passwordHashParameter = new(
+                        "@PasswordHash",
+                        System.Data.SqlDbType.VarBinary
+                    )
                     {
-                        Value = passwordHash
+                        Value = passwordHash,
                     };
 
                     sqlParameters.Add(passwordSaltParameter);
@@ -58,7 +73,8 @@ namespace DotnetAPI.Controllers
 
                     if (_dapper.ExecuteSqlWithParameters(sqlAddAuth, sqlParameters))
                     {
-                        string sqlAddUser = @"
+                        string sqlAddUser =
+                            @"
                             INSERT INTO TutorialAppSchema.Users(
                                 [FirstName],
                                 [LastName],
@@ -66,11 +82,15 @@ namespace DotnetAPI.Controllers
                                 [Gender],
                                 [Active]
                             ) VALUES (
-                            '" + userForRegistration.FirstName +
-                                "', '" + userForRegistration.LastName +
-                                "', '" + userForRegistration.Email +
-                                "', '" + userForRegistration.Gender +
-                            "', 1)";
+                            '"
+                            + userForRegistration.FirstName
+                            + "', '"
+                            + userForRegistration.LastName
+                            + "', '"
+                            + userForRegistration.Email
+                            + "', '"
+                            + userForRegistration.Gender
+                            + "', 1)";
 
                         if (_dapper.ExecuteSql(sqlAddUser))
                         {
@@ -92,16 +112,20 @@ namespace DotnetAPI.Controllers
         [HttpPost("Login")]
         public IActionResult Login(UserForLoginDto userForLogin)
         {
-            string sqlForHashAndSalt = @"SELECT
+            string sqlForHashAndSalt =
+                @"SELECT
                 [PasswordHash],
-                [PasswordSalt] FROM TutorialAppSchema.Auth WHERE Email = '" +
-                userForLogin.Email + "'";
+                [PasswordSalt] FROM TutorialAppSchema.Auth WHERE Email = '"
+                + userForLogin.Email
+                + "'";
 
-            UserForLoginConfirmationDto userForLoginConfirmation = _dapper
-                .LoadDataSingle<UserForLoginConfirmationDto>(sqlForHashAndSalt);
+            UserForLoginConfirmationDto userForLoginConfirmation =
+                _dapper.LoadDataSingle<UserForLoginConfirmationDto>(sqlForHashAndSalt);
 
-
-            byte[] passwordHash = GetPasswordHash(userForLogin.Password, userForLoginConfirmation.PasswordSalt);
+            byte[] passwordHash = GetPasswordHash(
+                userForLogin.Password,
+                userForLoginConfirmation.PasswordSalt
+            );
 
             for (int index = 0; index < passwordHash.Length; index++)
             {
@@ -116,8 +140,9 @@ namespace DotnetAPI.Controllers
 
         private byte[] GetPasswordHash(string password, byte[] passwordSalt)
         {
-            string passwordSaltPlusString = _config.GetSection("AppSettings:PasswordKey").Value +
-                Convert.ToBase64String(passwordSalt);
+            string passwordSaltPlusString =
+                _config.GetSection("AppSettings:PasswordKey").Value
+                + Convert.ToBase64String(passwordSalt);
 
             return KeyDerivation.Pbkdf2(
                 password: password,

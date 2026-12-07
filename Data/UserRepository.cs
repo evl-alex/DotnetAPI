@@ -35,9 +35,7 @@ namespace DotnetAPI.Data
 
         public User GetSingleUser(int userId)
         {
-            User? user = _entityFramework.Users
-                .Where(u => u.UserId == userId)
-                .FirstOrDefault();
+            User? user = _entityFramework.Users.Where(u => u.UserId == userId).FirstOrDefault();
 
             if (user != null)
             {
@@ -49,8 +47,8 @@ namespace DotnetAPI.Data
 
         public UserSalary GetSingleUserSalary(int userId)
         {
-            UserSalary? userSalary = _entityFramework.UserSalary
-                .Where(u => u.UserId == userId)
+            UserSalary? userSalary = _entityFramework
+                .UserSalary.Where(u => u.UserId == userId)
                 .FirstOrDefault();
 
             if (userSalary != null)
@@ -63,8 +61,8 @@ namespace DotnetAPI.Data
 
         public UserJobInfo GetSingleUserJobInfo(int userId)
         {
-            UserJobInfo? userJobInfo = _entityFramework.UserJobInfo
-                .Where(u => u.UserId == userId)
+            UserJobInfo? userJobInfo = _entityFramework
+                .UserJobInfo.Where(u => u.UserId == userId)
                 .FirstOrDefault();
 
             if (userJobInfo != null)

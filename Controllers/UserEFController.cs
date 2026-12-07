@@ -12,12 +12,17 @@ namespace DotnetAPI.Controllers;
 public class UserEFController(IUserRepository userRepository) : ControllerBase
 {
     private readonly IUserRepository _userRepository = userRepository;
-    private readonly Mapper _mapper = new(new MapperConfiguration(cfg =>
-    {
-        cfg.CreateMap<UserDto, User>();
-        cfg.CreateMap<UserSalary, UserSalary>();
-        cfg.CreateMap<UserJobInfo, UserJobInfo>();
-    }, NullLoggerFactory.Instance));
+    private readonly Mapper _mapper = new(
+        new MapperConfiguration(
+            cfg =>
+            {
+                cfg.CreateMap<UserDto, User>();
+                cfg.CreateMap<UserSalary, UserSalary>();
+                cfg.CreateMap<UserJobInfo, UserJobInfo>();
+            },
+            NullLoggerFactory.Instance
+        )
+    );
 
     [HttpGet("GetUsers")]
     public IEnumerable<User> GetUsers()
@@ -168,7 +173,6 @@ public class UserEFController(IUserRepository userRepository) : ControllerBase
 
         throw new Exception("Adding UserJobInfo failed on save");
     }
-
 
     [HttpPut("UserJobInfo")]
     public IActionResult PutUserJobInfoEF(UserJobInfo userForUpdate)

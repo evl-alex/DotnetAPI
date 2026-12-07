@@ -20,7 +20,8 @@ public class UserController(IConfiguration config) : ControllerBase
     [HttpGet("GetUsers")]
     public IEnumerable<User> GetUsers()
     {
-        string sql = @"
+        string sql =
+            @"
             SELECT [UserId],
                 [FirstName],
                 [LastName],
@@ -36,7 +37,8 @@ public class UserController(IConfiguration config) : ControllerBase
     [HttpGet("GetSingleUser/{userId}")]
     public User GetSingleUser(int userId)
     {
-        string sql = @"
+        string sql =
+            @"
             SELECT [UserId],
                 [FirstName],
                 [LastName],
@@ -52,14 +54,21 @@ public class UserController(IConfiguration config) : ControllerBase
     [HttpPut("EditUser")]
     public IActionResult EditUser(User user)
     {
-        string sql = @"
+        string sql =
+            @"
             UPDATE TutorialAppSchema.Users
-                SET [FirstName] = '" + user.FirstName +
-                    "',[LastName] = '" + user.LastName +
-                    "',[Email] = '" + user.Email +
-                    "',[Gender] = '" + user.Gender +
-                    "',[Active] = '" + user.Active +
-                "' WHERE UserId = " + user.UserId;
+                SET [FirstName] = '"
+            + user.FirstName
+            + "',[LastName] = '"
+            + user.LastName
+            + "',[Email] = '"
+            + user.Email
+            + "',[Gender] = '"
+            + user.Gender
+            + "',[Active] = '"
+            + user.Active
+            + "' WHERE UserId = "
+            + user.UserId;
 
         if (_dapper.ExecuteSql(sql))
         {
@@ -72,7 +81,8 @@ public class UserController(IConfiguration config) : ControllerBase
     [HttpPost("AddUser")]
     public IActionResult AddUser(UserDto user)
     {
-        string sql = @"
+        string sql =
+            @"
             INSERT INTO TutorialAppSchema.Users(
                 [FirstName],
                 [LastName],
@@ -80,12 +90,17 @@ public class UserController(IConfiguration config) : ControllerBase
                 [Gender],
                 [Active]
             ) VALUES (
-                '" + user.FirstName +
-                "', '" + user.LastName +
-                "', '" + user.Email +
-                "', '" + user.Gender +
-                "', '" + user.Active +
-            "')";
+                '"
+            + user.FirstName
+            + "', '"
+            + user.LastName
+            + "', '"
+            + user.Email
+            + "', '"
+            + user.Gender
+            + "', '"
+            + user.Active
+            + "')";
 
         if (_dapper.ExecuteSql(sql))
         {
@@ -98,7 +113,8 @@ public class UserController(IConfiguration config) : ControllerBase
     [HttpDelete("DeleteUser/{userId}")]
     public IActionResult DeleteUser(int userId)
     {
-        string sql = @"
+        string sql =
+            @"
             DELETE FROM TutorialAppSchema.Users 
                 WHERE UserId = " + userId.ToString();
 
